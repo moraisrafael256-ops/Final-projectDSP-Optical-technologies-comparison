@@ -5,7 +5,7 @@
 clear; clc; close all;
 addpath('blocks');
 
-%% 1. Simulation parameters
+%% 1. Slide 14 Parameters
 mod_list   = {'QPSK', '16QAM'};
 SR_list    = [50e9, 100e9, 200e9];   % 50, 100, 200 Gbaud
 delta_L    = -4e3 : 100 : 4e3;       % Length mismatch [m] (-4 km to +4 km)

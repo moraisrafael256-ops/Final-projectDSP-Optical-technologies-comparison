@@ -23,7 +23,7 @@ function plot_dcf_limitations(delta_L_m, ber_matrix, SR_list, mod_type, snr_dB, 
 
     % Nominal target BER reference line
     yline(target_ber, 'k--', 'LineWidth', 1.2);
-    leg{end} = sprintf('Target BER = %.0e (\DeltaL = 0)', target_ber);
+    leg{end} = sprintf('Target BER = %.0e (\\DeltaL = 0)', target_ber);
 
     set(gca, 'YScale', 'log');
     grid on;

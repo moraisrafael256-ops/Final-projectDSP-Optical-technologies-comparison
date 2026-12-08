@@ -1,17 +1,17 @@
-# Task 3.3 — Modular Communications System (DAC/ADC + Fiber + DCF Limitations)
+# Task 3.4 — Modular Communications System (RX DSP Electrical CDC)
 
-Complete modular MATLAB simulation environment covering **Task 1, Task 2.1, Task 3.1, Task 3.2, and Task 3.3 (DCF Limitations, Slide 14)**.
+Complete modular MATLAB simulation environment covering **Tasks 1, 2.1, 3.1, 3.2, 3.3, and 3.4 (Electrical CDC in RX DSP, Slide 15)**.
 
 ## Quick Start
-1. Open MATLAB and set your Current Folder to `task3_3_modular_comm_system/`.
-2. **Task 3.3 (DCF Limitations — $\Delta L$ Sweep):** Run `run_task3_3_dcf_limitations.m`.
-   - Automatically solves for the exact $E_b/N_0$ giving $\text{BER} = 10^{-3}$ at $\Delta L = 0$ for **QPSK** (~6.79 dB) and **16-QAM** (~10.52 dB).
-   - Sweeps $L_1 = 20\text{ km} + \Delta L$ for $\Delta L = -4000 : 100 : 4000\text{ m}$ across **50, 100, and 200 Gbaud**.
-   - Plots BER vs. $\Delta L$ bathtub curves for each modulation format.
-3. **Task 3.2 (Ideal DCF BER vs. SNR):** Run `run_ber_wrapper.m`.
+1. Open MATLAB and set your Current Folder to `task3_4_modular_comm_system/`.
+2. **Task 3.4 (Electrical CDC in RX DSP):** Run `run_task3_4_rx_cdc.m`.
+   - Simulates **QPSK** and **16-QAM** at $S_R = 100\text{ Gbaud}$ over $L_1 = 20\text{ km}$ SMF ($D_1 = 17\text{ ps/(nm}\cdot\text{km)}$) with **no optical DCF**.
+   - Performs chromatic dispersion compensation digitally in the receiver at **SPS = 2** ($F_{\text{samp,rx}} = 2 S_R = 200\text{ GHz}$) right after ADC (`8 -> 2`) and before the matched SSRC filter.
+   - Plots BER/SER vs. $E_b/N_0$ ($\gamma_b$) against theory and uncompensated fiber, plus before/after constellations.
+3. **Previous Tasks:** `run_ber_wrapper.m` (Task 3.2) and `run_task3_3_dcf_limitations.m` (Task 3.3) continue to work unchanged.
 
-## New & Updated Files for Task 3.3
-- `run_task3_3_dcf_limitations.m` — Top-level wrapper for the Slide 14 $\Delta L$ and baud-rate sweep.
-- `blocks/find_snr_for_ber.m` — Solves `calc_theory_ber_ser(snr, mod_type) == target_ber` via `fzero`.
-- `blocks/plot_dcf_limitations.m` — Plots BER vs. $\Delta L$ [km] for 50, 100, and 200 Gbaud on a log y-axis.
-- `comm_system.m` — Computes `F_samp = cfg.sps_ch * cfg.SR` dynamically so sweeping `cfg.SR` stays in sync automatically.
+## New & Updated Files for Task 3.4
+- `blocks/rx_cdc.m` — Electrical CDC block in RX DSP at `SPS = 2` (`H_CDC(w) = exp(-j*(beta2/2)*w^2*L)`).
+- `run_task3_4_rx_cdc.m` — Top-level wrapper for Slide 15 (QPSK & 16-QAM at 100 Gbaud, BER vs. $\gamma_b$).
+- `get_system_config.m` — Adds `cfg.enable_rx_cdc` (default `false` so Tasks 3.1–3.3 stay backward-compatible).
+- `comm_system.m` — Calls `rx_cdc()` right after `adc_resample()` and before the RX matched filter when `cfg.enable_rx_cdc` is `true`.
