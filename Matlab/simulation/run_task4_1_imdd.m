@@ -12,7 +12,7 @@ addpath('blocks');
 mod_list = {'PAM2', 'PAM4'};
 SR_list  = [50e9, 100e9, 200e9];   % 50, 100, 200 Gbaud
 P_rx_dBm = -20 : 1 : 0;            % Optical average received power [dBm]
-N_symb   = 2e6;                    % Increase to 1e6 for smoother BER < 1e-4 tails
+N_symb   = 2e5;                    % Increase to 1e6 for smoother BER < 1e-4 tails
 
 %% 2. Run Sweep for Each Modulation Format and Baud Rate
 for m = 1:length(mod_list)

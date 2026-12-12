@@ -1,20 +1,19 @@
-# Task 4.1 — Modular Communications System (PAM2 / PAM4 IM-DD)
+# Task 4.2 — Modular Communications System (IM-DD with 4th-Order Bessel RX Filter)
 
-Complete modular MATLAB simulation environment covering **Tasks 1, 2.1, 3.1–3.4, and Task 4.1 (PAM2/PAM4 IM-DD with Photodetector, Thermal Noise, and RX Amplitude Normalization, Slide 16)**.
+Complete modular MATLAB simulation environment covering **Tasks 1, 2.1, 3.1–3.4, 4.1, and 4.2 (IM-DD Bandwidth Limitation with 4th-Order Bessel Filter at 0.75*SR, Slide 17)**.
 
 ## Quick Start
-1. Open MATLAB and set your Current Folder to `task4_1_modular_comm_system/`.
-2. **Task 4.1 (IM-DD PAM2 & PAM4):** Run `run_task4_1_imdd.m`.
-   - Simulates **PAM2** and **PAM4** with NRZ pulse shaping (`SPS = 2 -> 8`), optical intensity scaling (`P_RX = -20` to `0 dBm`), square-law photodetector (`i(t) = R*|r(t)|^2`, `R = 0.8 A/W`), thermal noise (`PSD_T = 15 pA/sqrt(Hz)`, `RX_BW = SR`), ADC (`8 -> 2`), matched NRZ filter, `2 -> 1` downsampling, and **Average Power Scaling** before fixed-threshold decision.
-   - Sweeps **50, 100, and 200 Gbaud** and plots BER vs. received optical power `P_RX [dBm]`.
-3. **Previous Tasks:** `run_ber_wrapper.m` (Task 3.2), `run_task3_3_dcf_limitations.m` (Task 3.3), and `run_task3_4_rx_cdc.m` (Task 3.4) remain intact.
+1. Open MATLAB and set your Current Folder to `task4_2_modular_comm_system/`.
+2. **Task 4.2 (Bessel RX Filter vs. Task 4.1 Baseline):** Run `run_task4_2_bessel_imdd.m`.
+   - Simulates **PAM2** and **PAM4** across **50, 100, and 200 Gbaud** from `-20` to `0 dBm` (`0.5 dB` steps) using adaptive error counting (`min_errors = 100`) and 50-symbol edge-transient trimming.
+   - Compares **Task 4.2** (4th-order Bessel filter at $f_{3\text{dB}} = 0.75 S_R$ + `8 -> 1` downsampling + Average Power Scaling) directly against **Task 4.1** (Ideal NRZ RX).
+   - Prints a **Receiver Sensitivity & Penalty Table** at $\text{BER} = 10^{-3}$ [dBm and dB penalty] and overlays Task 4.2 vs. Task 4.1 BER curves.
+3. **Previous Tasks:** `run_task4_1_imdd.m`, `run_task3_4_rx_cdc.m`, `run_task3_3_dcf_limitations.m`, and `run_ber_wrapper.m` remain intact.
 
-## New & Updated Files for Task 4.1
-- `blocks/imdd_optical_modulator.m` — Shifts bipolar PAM2/PAM4 to non-negative optical intensity, scales average optical power to `P_RX [dBm]`, and returns optical field `E(t) = sqrt(P_opt(t))`.
-- `blocks/photodetector.m` — Square-law direct detection `i(t) = R * |r(t)|^2` (`R = 0.8 A/W`).
-- `blocks/add_thermal_noise.m` — Adds white Gaussian thermal noise `i_th(t)` with `sigma_T = PSD_T * sqrt(RX_BW)` (scaled by `sqrt(osr)` at 8 SPS to match the ADC anti-aliasing bandwidth).
-- `blocks/normalize_rx_amplitude.m` — DC removal + Average Power Scaling before the decision block so nominal symbol levels stay fixed at `{-1, +1}` (PAM2) or `{-3, -1, +1, +3}` (PAM4) regardless of `P_RX`.
-- `blocks/plot_imdd_ber.m` — Plots BER vs. received optical power `P_RX [dBm]` across 50, 100, and 200 Gbaud.
-- `imdd_system.m` — Modular end-to-end IM-DD communications chain (structured with clean hooks for Task 4.2 4th-order Bessel filter and Task 4.3 optical fiber).
-- `get_system_config.m` — Adds IM-DD parameters (`R = 0.8`, `PSD_T = 15e-12`, `rx_bw_factor = 1.0`).
-- `run_task4_1_imdd.m` — Top-level wrapper sweeping `P_RX = -20:1:0 dBm` across `50, 100, 200 Gbaud` for PAM2 and PAM4.
+## New & Updated Files for Task 4.2
+- `blocks/bessel_rx_filter.m` — Exact 4th-order Bessel low-pass filter with $-3\text{ dB}$ cutoff at $f_{3\text{dB}} = 0.75 S_R$ and DC group delay calculation for optimal `8 -> 1` eye-center sampling.
+- `blocks/calc_rx_sensitivity.m` — Interpolates $\log_{10}(\text{BER})$ vs. $P_{\text{RX}}$ [dBm] to compute receiver sensitivity at $\text{BER} = 10^{-3}$.
+- `run_task4_2_bessel_imdd.m` — Top-level Task 4.2 sweep, sensitivity-penalty quantifier, and comparison plotter.
+- `imdd_system.m` — Supports `cfg.rx_filter_type = 'nrz'` (Task 4.1) and `'bessel'` (Task 4.2), uses consistent 8-SPS physical thermal noise, and trims 50 edge symbols before normalization/BER.
+- `get_system_config.m` — Adds `cfg.rx_filter_type = 'nrz'` default.
+- `blocks/plot_imdd_ber.m` — Supports optional dashed Task 4.1 baseline overlay and lowers y-axis to `1e-6`.

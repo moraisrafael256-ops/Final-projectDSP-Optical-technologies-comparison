@@ -2,7 +2,7 @@ function cfg = get_system_config(mod_type, N_symb, channel_mode, enable_fiber, e
 % GET_SYSTEM_CONFIG Build a standardized parameter struct for comm_system & imdd_system.
 %
 % Centralizes all modulation, sampling, fiber, CDC, and IM-DD parameters so
-% every task wrapper (Tasks 1, 2.1, 3.1-3.4, 4.1+) shares one config schema.
+% every task wrapper (Tasks 1, 2.1, 3.1-3.4, 4.1-4.2) shares one config schema.
 %
 % Inputs:
 %   mod_type       - 'PAM2', 'QPSK', 'PAM4', or '16QAM'
@@ -41,10 +41,11 @@ function cfg = get_system_config(mod_type, N_symb, channel_mode, enable_fiber, e
     cfg.D2            = -100e-6;           % DCF dispersion: -100 ps/(nm*km) = -100e-6 [s/m^2]
     cfg.L2            = 3.4e3;             % DCF length: 3.4 km [m]
 
-    % Task 4.1 - 4.3 IM-DD photodetector & thermal noise parameters (Slides 16-18)
-    cfg.R             = 0.8;               % Photodetector responsivity [A/W]
-    cfg.PSD_T         = 15e-12;            % Thermal noise spectral density: 15 pA/sqrt(Hz)
-    cfg.rx_bw_factor  = 1.0;               % Task 4.1: RX_BW = 1.0 * SR (Task 4.2: 0.75 * SR)
+    % Task 4.1 - 4.3 IM-DD photodetector, thermal noise, & RX filter parameters
+    cfg.R              = 0.8;              % Photodetector responsivity [A/W]
+    cfg.PSD_T          = 15e-12;           % Thermal noise spectral density: 15 pA/sqrt(Hz)
+    cfg.rx_bw_factor   = 1.0;              % Task 4.1: 1.0*SR; Task 4.2: 0.75*SR
+    cfg.rx_filter_type = 'nrz';            % 'nrz' (Task 4.1) or 'bessel' (Task 4.2)
 
     switch cfg.mod_type
         case 'PAM2'
